@@ -65,6 +65,12 @@ export default function QuizInterface() {
     return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, [finished, currentQuestion, isAnswered]);
 
+  useEffect(() => {
+    if (isAnswered && !explanation && !explaining && currentQuestion) {
+      fetchExplanation();
+    }
+  }, [isAnswered]);
+
   const fetchExplanation = async () => {
     if (!currentQuestion) return;
     setExplaining(true);
@@ -294,14 +300,10 @@ export default function QuizInterface() {
                       </p>
 
                       {!explanation ? (
-                        <button 
-                          onClick={fetchExplanation}
-                          disabled={explaining}
-                          className="px-4 py-2 mt-2 bg-brand-primary/10 border border-brand-primary/20 hover:bg-brand-primary/20 text-brand-primary text-[10px] font-black uppercase tracking-widest rounded-lg transition-colors flex items-center space-x-2"
-                        >
-                          {explaining ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
-                          <span>{explaining ? 'Analyzing...' : 'Generate AI Explanation'}</span>
-                        </button>
+                        <div className="mt-4 p-4 border-l-2 border-brand-primary/30 bg-white/5 rounded-r-xl flex items-center space-x-3">
+                          <Loader2 className="w-4 h-4 animate-spin text-brand-primary" />
+                          <span className="text-[10px] font-bold text-brand-primary uppercase tracking-widest">Generating Neural Analysis...</span>
+                        </div>
                       ) : (
                         <motion.div 
                           initial={{ opacity: 0, height: 0 }}

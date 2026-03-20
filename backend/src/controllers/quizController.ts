@@ -1,6 +1,6 @@
 import { Response } from 'express';
 import { pool } from '../config/db';
-import { generateQuestion } from '../utils/ai';
+import { generateQuestion, generateExplanation } from '../utils/ai';
 import { AuthRequest } from '../middleware/authMiddleware';
 
 export const getNextQuestion = async (req: AuthRequest, res: Response) => {
@@ -141,6 +141,49 @@ export const getAnalytics = async (req: AuthRequest, res: Response) => {
       domainPopularity: domainPopularity.rows,
       levelStats: levelStats.rows
     });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+export const explainAnswer = async (req: AuthRequest, res: Response) => {
+  try {
+    const { questionId, userAnswer } = req.body;
+    
+    const qResult = await pool.query('SELECT * FROM questions WHERE id = $1', [questionId]);
+    if (qResult.rows.length === 0) {
+      return res.status(404).json({ error: 'Question not found' });
+    }
+    const question = qResult.rows[0];
+    
+    const explanation = await generateExplanation(
+      question.domain,
+      question.question,
+      question.options,
+      question.answer,
+      userAnswer || "No answer provided"
+    );
+
+    res.json({ explanation });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+export const getLeaderboard = async (req: AuthRequest, res: Response) => {
+  try {
+    const result = await pool.query(`
+      SELECT users.id, users.name, users.current_level, 
+             SUM(quiz_results.score) as total_score
+      FROM quiz_results
+      JOIN users ON users.id = quiz_results.user_id
+      GROUP BY users.id
+      ORDER BY total_score DESC
+      LIMIT 10
+    `);
+    res.json(result.rows);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Internal server error' });

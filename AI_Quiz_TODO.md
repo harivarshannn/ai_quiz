@@ -127,9 +127,9 @@ Tasks
 # 12. Advanced Features
 
 -   [ ] Adaptive Difficulty AI adjusts difficulty based on performance (Partial: Easy -> Medium transition implemented)
--   [ ] Leaderboard - Top users ranking
--   [ ] Anti Cheat - Prevent multiple attempts
--   [ ] AI Explanation - Explain answers using LLM
+-   [x] Leaderboard - Top users ranking
+-   [x] Anti Cheat - Prevent multiple attempts (Added tab visibility tracker)
+-   [x] AI Explanation - Explain answers using LLM (Added Groq LLM logic analysis)
 
 ------------------------------------------------------------------------
 

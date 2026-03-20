@@ -22,6 +22,9 @@ export default function QuizInterface() {
   const [isAnswered, setIsAnswered] = useState(false);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
   const [correctAnswer, setCorrectAnswer] = useState<string | null>(null);
+  const [explanation, setExplanation] = useState<string | null>(null);
+  const [explaining, setExplaining] = useState(false);
+  const [cheatWarnings, setCheatWarnings] = useState(0);
   const [score, setScore] = useState(0);
   const [loading, setLoading] = useState(true);
   const [finished, setFinished] = useState(false);
@@ -40,6 +43,7 @@ export default function QuizInterface() {
       setIsAnswered(false);
       setIsCorrect(null);
       setCorrectAnswer(null);
+      setExplanation(null);
     } catch (err) {
       console.error(err);
     } finally {
@@ -50,6 +54,35 @@ export default function QuizInterface() {
   useEffect(() => {
     fetchNextQuestion();
   }, [domain, difficulty, token]);
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.hidden && !finished && currentQuestion && !isAnswered) {
+        setCheatWarnings(prev => prev + 1);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, [finished, currentQuestion, isAnswered]);
+
+  const fetchExplanation = async () => {
+    if (!currentQuestion) return;
+    setExplaining(true);
+    try {
+      const res = await axios.post('http://localhost:5000/api/quiz/explain', {
+        questionId: currentQuestion.id,
+        userAnswer: selectedOption !== null ? currentQuestion.options[selectedOption] : null
+      }, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setExplanation(res.data.explanation);
+    } catch (err) {
+      console.error(err);
+      setExplanation('Neural link severed. Unable to generate explanation.');
+    } finally {
+      setExplaining(false);
+    }
+  };
 
   const handleNext = async () => {
     if (currentIndex < TOTAL_QUESTIONS - 1) {
@@ -169,6 +202,12 @@ export default function QuizInterface() {
           </div>
 
           <div className="flex items-center space-x-4">
+             {cheatWarnings > 0 && (
+               <div className="bg-red-500/10 border border-red-500/30 px-4 py-2 rounded-xl backdrop-blur-md animate-pulse">
+                  <p className="text-[10px] font-black text-red-500 uppercase tracking-widest leading-none mb-1">Warning</p>
+                  <p className="text-sm font-black text-red-400 tracking-tighter leading-none">{cheatWarnings} Violations</p>
+               </div>
+             )}
              <div className="bg-white/5 border border-white/5 px-4 py-2 rounded-xl backdrop-blur-md">
                 <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest leading-none mb-1">Score</p>
                 <p className="text-sm font-black text-brand-primary tracking-tighter leading-none">{score}</p>
@@ -250,9 +289,29 @@ export default function QuizInterface() {
                           {isCorrect ? 'Neural Signature Verified' : 'Logic Discrepancy Detected'}
                         </p>
                       </div>
-                      <p className="text-slate-400 text-sm leading-relaxed">
+                      <p className="text-slate-400 text-sm leading-relaxed mb-4">
                         {isCorrect ? 'Excellent. Your logical pattern matches the expected AI output.' : `Incorrect. The correct neural mapping for this challenge was: ${correctAnswer}`}
                       </p>
+
+                      {!explanation ? (
+                        <button 
+                          onClick={fetchExplanation}
+                          disabled={explaining}
+                          className="px-4 py-2 mt-2 bg-brand-primary/10 border border-brand-primary/20 hover:bg-brand-primary/20 text-brand-primary text-[10px] font-black uppercase tracking-widest rounded-lg transition-colors flex items-center space-x-2"
+                        >
+                          {explaining ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
+                          <span>{explaining ? 'Analyzing...' : 'Generate AI Explanation'}</span>
+                        </button>
+                      ) : (
+                        <motion.div 
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          className="mt-4 p-4 border-l-2 border-brand-primary bg-white/5 rounded-r-xl"
+                        >
+                          <p className="text-[10px] font-black text-brand-primary uppercase tracking-[0.2em] mb-2">Llama 3.1 Analysis</p>
+                          <p className="text-sm font-medium text-slate-300 leading-relaxed">{explanation}</p>
+                        </motion.div>
+                      )}
                     </div>
 
                     <button

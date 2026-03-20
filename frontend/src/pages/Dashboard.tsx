@@ -103,6 +103,16 @@ export default function Dashboard() {
                      <span>Secure Admin Terminal</span>
                    </motion.button>
                  )}
+
+                 <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => navigate('/leaderboard')}
+                  className="w-full mt-4 py-4 rounded-xl relative overflow-hidden group bg-yellow-500/10 border border-yellow-500/20 hover:bg-yellow-500/20 transition-all flex items-center justify-center space-x-2"
+                 >
+                   <div className="absolute inset-0 bg-gradient-to-r from-yellow-500/0 via-yellow-500/10 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]" />
+                   <span className="text-[10px] font-black uppercase tracking-[0.2em] text-yellow-500 relative z-10">Leaderboard</span>
+                 </motion.button>
                </div>
             </div>
 

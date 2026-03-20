@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard';
 import QuizInterface from './pages/QuizInterface';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminLogin from './pages/AdminLogin';
+import Leaderboard from './pages/Leaderboard';
 import { AnimatePresence } from 'framer-motion';
 
 const ProtectedRoute = ({ children, requireAdmin }: { children: React.ReactNode, requireAdmin?: boolean }) => {
@@ -29,6 +30,7 @@ const AppRoutes = () => {
         <Route path="/signup" element={<Signup />} />
         <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
         <Route path="/quiz/:domain/:difficulty" element={<ProtectedRoute><QuizInterface /></ProtectedRoute>} />
+        <Route path="/leaderboard" element={<ProtectedRoute><Leaderboard /></ProtectedRoute>} />
         <Route path="/admin" element={<ProtectedRoute requireAdmin><AdminDashboard /></ProtectedRoute>} />
       </Routes>
     </AnimatePresence>
